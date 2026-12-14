@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="213.4mm" height="128.5mm" viewBox="0 0 213.4 128.5">
+<rect width="213.4" height="128.5" fill="#1f2630"/>
+<rect x="0.3" y="0.3" width="212.8" height="127.9" fill="none" stroke="#4a5560"/>
+<text x="106.70" y="5.41" font-family="Arial, sans-serif" font-size="4" fill="#f0f0f0" text-anchor="middle" font-weight="bold">Quad Function Generator</text>
+<text x="30.49" y="6.09" font-family="Arial, sans-serif" font-size="2.2" fill="#d7dde2" text-anchor="middle">Clock Source</text>
+<text x="60.97" y="6.09" font-family="Arial, sans-serif" font-size="2.2" fill="#d7dde2" text-anchor="middle">BPM</text>
+<text x="91.46" y="6.09" font-family="Arial, sans-serif" font-size="2.2" fill="#d7dde2" text-anchor="middle">Clock In</text>
+<text x="4.06" y="38.55" font-family="Arial, sans-serif" font-size="2.6" fill="#f0f0f0" text-anchor="middle" font-weight="bold">1</text>
+<text x="11.86" y="29.08" font-family="Arial, sans-serif" font-size="2.2" fill="#d7dde2" text-anchor="middle">Gate</text>
+<text x="32.18" y="29.08" font-family="Arial, sans-serif" font-size="2.2" fill="#d7dde2" text-anchor="middle">Mode</text>
+<text x="54.20" y="29.08" font-family="Arial, sans-serif" font-size="2.2" fill="#d7dde2" text-anchor="middle">Rise</text>
+<text x="72.83" y="29.08" font-family="Arial, sans-serif" font-size="2.2" fill="#d7dde2" text-anchor="middle">Rise CV</text>
+<text x="93.15" y="29.08" font-family="Arial, sans-serif" font-size="2.2" fill="#d7dde2" text-anchor="middle">Fall</text>
+<text x="111.78" y="29.08" font-family="Arial, sans-serif" font-size="2.2" fill="#d7dde2" text-anchor="middle">Fall CV</text>
+<text x="133.80" y="29.08" font-family="Arial, sans-serif" font-size="2.2" fill="#d7dde2" text-anchor="middle">Shape</text>
+<text x="155.82" y="29.08" font-family="Arial, sans-serif" font-size="2.2" fill="#d7dde2" text-anchor="middle">Level</text>
+<text x="179.53" y="29.08" font-family="Arial, sans-serif" font-size="2.2" fill="#d7dde2" text-anchor="middle">CV Out</text>
+<text x="199.85" y="29.08" font-family="Arial, sans-serif" font-size="2.2" fill="#d7dde2" text-anchor="middle">EOC Out</text>
+<text x="4.06" y="62.22" font-family="Arial, sans-serif" font-size="2.6" fill="#f0f0f0" text-anchor="middle" font-weight="bold">2</text>
+<text x="11.86" y="52.75" font-family="Arial, sans-serif" font-size="2.2" fill="#d7dde2" text-anchor="middle">Gate</text>
+<text x="32.18" y="52.75" font-family="Arial, sans-serif" font-size="2.2" fill="#d7dde2" text-anchor="middle">Mode</text>
+<text x="54.20" y="52.75" font-family="Arial, sans-serif" font-size="2.2" fill="#d7dde2" text-anchor="middle">Rise</text>
+<text x="72.83" y="52.75" font-family="Arial, sans-serif" font-size="2.2" fill="#d7dde2" text-anchor="middle">Rise CV</text>
+<text x="93.15" y="52.75" font-family="Arial, sans-serif" font-size="2.2" fill="#d7dde2" text-anchor="middle">Fall</text>
+<text x="111.78" y="52.75" font-family="Arial, sans-serif" font-size="2.2" fill="#d7dde2" text-anchor="middle">Fall CV</text>
+<text x="133.80" y="52.75" font-family="Arial, sans-serif" font-size="2.2" fill="#d7dde2" text-anchor="middle">Shape</text>
+<text x="155.82" y="52.75" font-family="Arial, sans-serif" font-size="2.2" fill="#d7dde2" text-anchor="middle">Level</text>
+<text x="179.53" y="52.75" font-family="Arial, sans-serif" font-size="2.2" fill="#d7dde2" text-anchor="middle">CV Out</text>
+<text x="199.85" y="52.75" font-family="Arial, sans-serif" font-size="2.2" fill="#d7dde2" text-anchor="middle">EOC Out</text>
+<text x="4.06" y="85.89" font-family="Arial, sans-serif" font-size="2.6" fill="#f0f0f0" text-anchor="middle" font-weight="bold">3</text>
+<text x="11.86" y="76.42" font-family="Arial, sans-serif" font-size="2.2" fill="#d7dde2" text-anchor="middle">Gate</text>
+<text x="32.18" y="76.42" font-family="Arial, sans-serif" font-size="2.2" fill="#d7dde2" text-anchor="middle">Mode</text>
+<text x="54.20" y="76.42" font-family="Arial, sans-serif" font-size="2.2" fill="#d7dde2" text-anchor="middle">Rise</text>
+<text x="72.83" y="76.42" font-family="Arial, sans-serif" font-size="2.2" fill="#d7dde2" text-anchor="middle">Rise CV</text>
+<text x="93.15" y="76.42" font-family="Arial, sans-serif" font-size="2.2" fill="#d7dde2" text-anchor="middle">Fall</text>
+<text x="111.78" y="76.42" font-family="Arial, sans-serif" font-size="2.2" fill="#d7dde2" text-anchor="middle">Fall CV</text>
+<text x="133.80" y="76.42" font-family="Arial, sans-serif" font-size="2.2" fill="#d7dde2" text-anchor="middle">Shape</text>
+<text x="155.82" y="76.42" font-family="Arial, sans-serif" font-size="2.2" fill="#d7dde2" text-anchor="middle">Level</text>
+<text x="179.53" y="76.42" font-family="Arial, sans-serif" font-size="2.2" fill="#d7dde2" text-anchor="middle">CV Out</text>
+<text x="199.85" y="76.42" font-family="Arial, sans-serif" font-size="2.2" fill="#d7dde2" text-anchor="middle">EOC Out</text>
+<text x="4.06" y="109.56" font-family="Arial, sans-serif" font-size="2.6" fill="#f0f0f0" text-anchor="middle" font-weight="bold">4</text>
+<text x="11.86" y="100.09" font-family="Arial, sans-serif" font-size="2.2" fill="#d7dde2" text-anchor="middle">Gate</text>
+<text x="32.18" y="100.09" font-family="Arial, sans-serif" font-size="2.2" fill="#d7dde2" text-anchor="middle">Mode</text>
+<text x="54.20" y="100.09" font-family="Arial, sans-serif" font-size="2.2" fill="#d7dde2" text-anchor="middle">Rise</text>
+<text x="72.83" y="100.09" font-family="Arial, sans-serif" font-size="2.2" fill="#d7dde2" text-anchor="middle">Rise CV</text>
+<text x="93.15" y="100.09" font-family="Arial, sans-serif" font-size="2.2" fill="#d7dde2" text-anchor="middle">Fall</text>
+<text x="111.78" y="100.09" font-family="Arial, sans-serif" font-size="2.2" fill="#d7dde2" text-anchor="middle">Fall CV</text>
+<text x="133.80" y="100.09" font-family="Arial, sans-serif" font-size="2.2" fill="#d7dde2" text-anchor="middle">Shape</text>
+<text x="155.82" y="100.09" font-family="Arial, sans-serif" font-size="2.2" fill="#d7dde2" text-anchor="middle">Level</text>
+<text x="179.53" y="100.09" font-family="Arial, sans-serif" font-size="2.2" fill="#d7dde2" text-anchor="middle">CV Out</text>
+<text x="199.85" y="100.09" font-family="Arial, sans-serif" font-size="2.2" fill="#d7dde2" text-anchor="middle">EOC Out</text>
+</svg>

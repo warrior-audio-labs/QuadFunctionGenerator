@@ -1,0 +1,26 @@
+{
+  "slug": "QuadFunctionGenerator",
+  "name": "Quad Function Generator",
+  "version": "2.0.0",
+  "license": "GPL-3.0-or-later",
+  "brand": "Warrior Audio Labs",
+  "author": "Warrior Audio Labs",
+  "authorEmail": "",
+  "authorUrl": "https://github.com/warrior-audio-labs",
+  "pluginUrl": "https://github.com/warrior-audio-labs/QuadFunctionGenerator",
+  "manualUrl": "https://github.com/warrior-audio-labs/QuadFunctionGenerator",
+  "sourceUrl": "https://github.com/warrior-audio-labs/QuadFunctionGenerator",
+  "donateUrl": "",
+  "changelogUrl": "",
+  "modules": [
+    {
+      "slug": "QuadFunctionGenerator",
+      "name": "Quad Function Generator",
+      "description": "Accessible four-channel function generator with AD, AHR, Cycle and Bipolar LFO modes, shaped Rise/Fall stages with CV, and End-of-Cycle outputs for RackAccess.",
+      "tags": [
+        "Utility",
+        "Envelope generator"
+      ]
+    }
+  ]
+}
