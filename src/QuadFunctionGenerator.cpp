@@ -5,6 +5,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <string>
+#include <limits>
 
 // Quad Function Generator (Warrior Audio Labs): four independent
 // two-stage (Rise/Fall) function-generator channels in AD, AHR, Cycle and
@@ -43,6 +44,8 @@ struct QuadFunctionGenerator : Module {
 		CH2_MODE_PARAM, CH2_RISE_PARAM, CH2_FALL_PARAM, CH2_SHAPE_PARAM, CH2_LEVEL_PARAM,
 		CH3_MODE_PARAM, CH3_RISE_PARAM, CH3_FALL_PARAM, CH3_SHAPE_PARAM, CH3_LEVEL_PARAM,
 		CH4_MODE_PARAM, CH4_RISE_PARAM, CH4_FALL_PARAM, CH4_SHAPE_PARAM, CH4_LEVEL_PARAM,
+		SELECTED_CHANNEL_PARAM,
+		EDIT_MODE_PARAM, EDIT_RISE_PARAM, EDIT_FALL_PARAM, EDIT_SHAPE_PARAM, EDIT_LEVEL_PARAM,
 		PARAMS_LEN
 	};
 	enum InputId {
@@ -76,6 +79,14 @@ struct QuadFunctionGenerator : Module {
 	// Effective stage times, channel 0, for spoken quantities under CV.
 	float effSec[4][2] = {{0.1f, 0.2f}, {0.1f, 0.2f}, {0.1f, 0.2f}, {0.1f, 0.2f}};
 
+	int selectedChannel = 0;
+	int lastSelectedChannel = -1;
+	float lastEditMode=std::numeric_limits<float>::quiet_NaN();
+	float lastEditRise=std::numeric_limits<float>::quiet_NaN();
+	float lastEditFall=std::numeric_limits<float>::quiet_NaN();
+	float lastEditShape=std::numeric_limits<float>::quiet_NaN();
+	float lastEditLevel=std::numeric_limits<float>::quiet_NaN();
+
 
 	struct TimeQuantity : ParamQuantity {
 		int chan = 0;
@@ -83,7 +94,8 @@ struct QuadFunctionGenerator : Module {
 		float knobSec() { return qfKnobSec(getValue()); }
 		std::string getDisplayValueString() override {
 			auto* m = dynamic_cast<QuadFunctionGenerator*>(module);
-			float v = m ? m->effSec[chan][stage] : knobSec();
+			int c = (chan >= 0) ? chan : (m ? m->selectedChannel : 0);
+			float v = m ? m->effSec[c][stage] : knobSec();
 			if (v < 1.f) return string::f("%.0f ms", (double) std::round(v * 1000.f));
 			return string::f("%.2f s", (double) v);
 		}
@@ -178,6 +190,16 @@ struct QuadFunctionGenerator : Module {
 		configInput(CH4_FALL_CV_INPUT, "Channel 4 Fall CV Input");
 		configOutput(CH4_CV_OUTPUT, "Channel 4 CV Output");
 		configOutput(CH4_EOC_OUTPUT, "Channel 4 EOC Output");
+
+		configSwitch(SELECTED_CHANNEL_PARAM, 0.f, 3.f, 0.f, "Selected Channel", {"Channel 1","Channel 2","Channel 3","Channel 4"});
+		configParam<ModeQuantity>(EDIT_MODE_PARAM, 0.f, 3.f, 0.f, "Mode");
+		getParamQuantity(EDIT_MODE_PARAM)->snapEnabled = true;
+		configParam<TimeQuantity>(EDIT_RISE_PARAM, 0.f, 1.f, qfSecFrac(0.1f), "Rise");
+		if (auto* q = dynamic_cast<TimeQuantity*>(getParamQuantity(EDIT_RISE_PARAM))) { q->chan = -1; q->stage = 0; }
+		configParam<TimeQuantity>(EDIT_FALL_PARAM, 0.f, 1.f, qfSecFrac(0.2f), "Fall");
+		if (auto* q = dynamic_cast<TimeQuantity*>(getParamQuantity(EDIT_FALL_PARAM))) { q->chan = -1; q->stage = 1; }
+		configSwitch(EDIT_SHAPE_PARAM, 0.f, 2.f, 1.f, "Shape", {"Log","Linear","Exp"});
+		configParam<LevelQuantity>(EDIT_LEVEL_PARAM, 0.f, 1.f, 1.f, "Level");
 	}
 
 	void onReset() override {
@@ -211,8 +233,39 @@ struct QuadFunctionGenerator : Module {
 		return v;
 	}
 
+	void syncFocusedEditor() {
+		static const int modeIds[4]={CH1_MODE_PARAM,CH2_MODE_PARAM,CH3_MODE_PARAM,CH4_MODE_PARAM};
+		static const int riseIds[4]={CH1_RISE_PARAM,CH2_RISE_PARAM,CH3_RISE_PARAM,CH4_RISE_PARAM};
+		static const int fallIds[4]={CH1_FALL_PARAM,CH2_FALL_PARAM,CH3_FALL_PARAM,CH4_FALL_PARAM};
+		static const int shapeIds[4]={CH1_SHAPE_PARAM,CH2_SHAPE_PARAM,CH3_SHAPE_PARAM,CH4_SHAPE_PARAM};
+		static const int levelIds[4]={CH1_LEVEL_PARAM,CH2_LEVEL_PARAM,CH3_LEVEL_PARAM,CH4_LEVEL_PARAM};
+		int sel = qfClampi((int)std::round(params[SELECTED_CHANNEL_PARAM].getValue()),0,3);
+		if (sel != lastSelectedChannel) {
+			selectedChannel = sel;
+			params[EDIT_MODE_PARAM].setValue(params[modeIds[sel]].getValue());
+			params[EDIT_RISE_PARAM].setValue(params[riseIds[sel]].getValue());
+			params[EDIT_FALL_PARAM].setValue(params[fallIds[sel]].getValue());
+			params[EDIT_SHAPE_PARAM].setValue(params[shapeIds[sel]].getValue());
+			params[EDIT_LEVEL_PARAM].setValue(params[levelIds[sel]].getValue());
+			lastSelectedChannel = sel;
+			lastEditMode=params[EDIT_MODE_PARAM].getValue(); lastEditRise=params[EDIT_RISE_PARAM].getValue(); lastEditFall=params[EDIT_FALL_PARAM].getValue(); lastEditShape=params[EDIT_SHAPE_PARAM].getValue(); lastEditLevel=params[EDIT_LEVEL_PARAM].getValue();
+			return;
+		}
+		selectedChannel = sel;
+		auto syncF=[&](int editId, float& last, int dstId, float lo, float hi){
+			float v=qfSan(params[editId].getValue()); v=v<lo?lo:(v>hi?hi:v);
+			if(!std::isfinite(last)||v!=last){ params[dstId].setValue(v); last=v; }
+		};
+		syncF(EDIT_MODE_PARAM,lastEditMode,modeIds[sel],0.f,3.f);
+		syncF(EDIT_RISE_PARAM,lastEditRise,riseIds[sel],0.f,1.f);
+		syncF(EDIT_FALL_PARAM,lastEditFall,fallIds[sel],0.f,1.f);
+		syncF(EDIT_SHAPE_PARAM,lastEditShape,shapeIds[sel],0.f,2.f);
+		syncF(EDIT_LEVEL_PARAM,lastEditLevel,levelIds[sel],0.f,1.f);
+	}
+
 	void process(const ProcessArgs& args) override {
 		float sr = args.sampleRate > 0.f ? args.sampleRate : 44100.f;
+		syncFocusedEditor();
 		static const int modeIds[4] = {CH1_MODE_PARAM, CH2_MODE_PARAM, CH3_MODE_PARAM, CH4_MODE_PARAM};
 		static const int riseIds[4] = {CH1_RISE_PARAM, CH2_RISE_PARAM, CH3_RISE_PARAM, CH4_RISE_PARAM};
 		static const int fallIds[4] = {CH1_FALL_PARAM, CH2_FALL_PARAM, CH3_FALL_PARAM, CH4_FALL_PARAM};
@@ -401,48 +454,40 @@ struct QuadFunctionGeneratorWidget : ModuleWidget {
 		addChild(createWidget<ScrewSilver>(Vec(RACK_GRID_WIDTH, box.size.y - RACK_GRID_WIDTH)));
 		addChild(createWidget<ScrewSilver>(Vec(box.size.x - 2 * RACK_GRID_WIDTH, box.size.y - RACK_GRID_WIDTH)));
 
+		// Global / focused editor
 		addParam(createParamCentered<CKSS>(Vec(90.f, 42.f), module, QuadFunctionGenerator::CLOCK_SOURCE_PARAM));
 		addParam(createParamCentered<RoundBlackKnob>(Vec(180.f, 42.f), module, QuadFunctionGenerator::BPM_PARAM));
 		addInput(createInputCentered<PJ301MPort>(Vec(270.f, 42.f), module, QuadFunctionGenerator::CLOCK_INPUT));
+		addParam(createParamCentered<RoundBlackSnapKnob>(Vec(360.f, 42.f), module, QuadFunctionGenerator::SELECTED_CHANNEL_PARAM));
 
+		addParam(createParamCentered<RoundBlackSnapKnob>(Vec(95.f, 110.f), module, QuadFunctionGenerator::EDIT_MODE_PARAM));
+		addParam(createParamCentered<RoundBlackKnob>(Vec(160.f, 110.f), module, QuadFunctionGenerator::EDIT_RISE_PARAM));
+		addParam(createParamCentered<RoundBlackKnob>(Vec(275.f, 110.f), module, QuadFunctionGenerator::EDIT_FALL_PARAM));
+		addParam(createParamCentered<CKSSThree>(Vec(395.f, 110.f), module, QuadFunctionGenerator::EDIT_SHAPE_PARAM));
+		addParam(createParamCentered<RoundBlackKnob>(Vec(460.f, 110.f), module, QuadFunctionGenerator::EDIT_LEVEL_PARAM));
+
+		// Per-channel patch points (all visible)
 		addInput(createInputCentered<PJ301MPort>(Vec(35.f, 110.f), module, QuadFunctionGenerator::CH1_GATE_INPUT));
-		addParam(createParamCentered<RoundBlackSnapKnob>(Vec(95.f, 110.f), module, QuadFunctionGenerator::CH1_MODE_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(Vec(160.f, 110.f), module, QuadFunctionGenerator::CH1_RISE_PARAM));
 		addInput(createInputCentered<PJ301MPort>(Vec(215.f, 110.f), module, QuadFunctionGenerator::CH1_RISE_CV_INPUT));
-		addParam(createParamCentered<RoundBlackKnob>(Vec(275.f, 110.f), module, QuadFunctionGenerator::CH1_FALL_PARAM));
 		addInput(createInputCentered<PJ301MPort>(Vec(330.f, 110.f), module, QuadFunctionGenerator::CH1_FALL_CV_INPUT));
-		addParam(createParamCentered<CKSSThree>(Vec(395.f, 110.f), module, QuadFunctionGenerator::CH1_SHAPE_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(Vec(460.f, 110.f), module, QuadFunctionGenerator::CH1_LEVEL_PARAM));
 		addOutput(createOutputCentered<PJ301MPort>(Vec(530.f, 110.f), module, QuadFunctionGenerator::CH1_CV_OUTPUT));
 		addOutput(createOutputCentered<PJ301MPort>(Vec(590.f, 110.f), module, QuadFunctionGenerator::CH1_EOC_OUTPUT));
+
 		addInput(createInputCentered<PJ301MPort>(Vec(35.f, 180.f), module, QuadFunctionGenerator::CH2_GATE_INPUT));
-		addParam(createParamCentered<RoundBlackSnapKnob>(Vec(95.f, 180.f), module, QuadFunctionGenerator::CH2_MODE_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(Vec(160.f, 180.f), module, QuadFunctionGenerator::CH2_RISE_PARAM));
 		addInput(createInputCentered<PJ301MPort>(Vec(215.f, 180.f), module, QuadFunctionGenerator::CH2_RISE_CV_INPUT));
-		addParam(createParamCentered<RoundBlackKnob>(Vec(275.f, 180.f), module, QuadFunctionGenerator::CH2_FALL_PARAM));
 		addInput(createInputCentered<PJ301MPort>(Vec(330.f, 180.f), module, QuadFunctionGenerator::CH2_FALL_CV_INPUT));
-		addParam(createParamCentered<CKSSThree>(Vec(395.f, 180.f), module, QuadFunctionGenerator::CH2_SHAPE_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(Vec(460.f, 180.f), module, QuadFunctionGenerator::CH2_LEVEL_PARAM));
 		addOutput(createOutputCentered<PJ301MPort>(Vec(530.f, 180.f), module, QuadFunctionGenerator::CH2_CV_OUTPUT));
 		addOutput(createOutputCentered<PJ301MPort>(Vec(590.f, 180.f), module, QuadFunctionGenerator::CH2_EOC_OUTPUT));
+
 		addInput(createInputCentered<PJ301MPort>(Vec(35.f, 250.f), module, QuadFunctionGenerator::CH3_GATE_INPUT));
-		addParam(createParamCentered<RoundBlackSnapKnob>(Vec(95.f, 250.f), module, QuadFunctionGenerator::CH3_MODE_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(Vec(160.f, 250.f), module, QuadFunctionGenerator::CH3_RISE_PARAM));
 		addInput(createInputCentered<PJ301MPort>(Vec(215.f, 250.f), module, QuadFunctionGenerator::CH3_RISE_CV_INPUT));
-		addParam(createParamCentered<RoundBlackKnob>(Vec(275.f, 250.f), module, QuadFunctionGenerator::CH3_FALL_PARAM));
 		addInput(createInputCentered<PJ301MPort>(Vec(330.f, 250.f), module, QuadFunctionGenerator::CH3_FALL_CV_INPUT));
-		addParam(createParamCentered<CKSSThree>(Vec(395.f, 250.f), module, QuadFunctionGenerator::CH3_SHAPE_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(Vec(460.f, 250.f), module, QuadFunctionGenerator::CH3_LEVEL_PARAM));
 		addOutput(createOutputCentered<PJ301MPort>(Vec(530.f, 250.f), module, QuadFunctionGenerator::CH3_CV_OUTPUT));
 		addOutput(createOutputCentered<PJ301MPort>(Vec(590.f, 250.f), module, QuadFunctionGenerator::CH3_EOC_OUTPUT));
+
 		addInput(createInputCentered<PJ301MPort>(Vec(35.f, 320.f), module, QuadFunctionGenerator::CH4_GATE_INPUT));
-		addParam(createParamCentered<RoundBlackSnapKnob>(Vec(95.f, 320.f), module, QuadFunctionGenerator::CH4_MODE_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(Vec(160.f, 320.f), module, QuadFunctionGenerator::CH4_RISE_PARAM));
 		addInput(createInputCentered<PJ301MPort>(Vec(215.f, 320.f), module, QuadFunctionGenerator::CH4_RISE_CV_INPUT));
-		addParam(createParamCentered<RoundBlackKnob>(Vec(275.f, 320.f), module, QuadFunctionGenerator::CH4_FALL_PARAM));
 		addInput(createInputCentered<PJ301MPort>(Vec(330.f, 320.f), module, QuadFunctionGenerator::CH4_FALL_CV_INPUT));
-		addParam(createParamCentered<CKSSThree>(Vec(395.f, 320.f), module, QuadFunctionGenerator::CH4_SHAPE_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(Vec(460.f, 320.f), module, QuadFunctionGenerator::CH4_LEVEL_PARAM));
 		addOutput(createOutputCentered<PJ301MPort>(Vec(530.f, 320.f), module, QuadFunctionGenerator::CH4_CV_OUTPUT));
 		addOutput(createOutputCentered<PJ301MPort>(Vec(590.f, 320.f), module, QuadFunctionGenerator::CH4_EOC_OUTPUT));
 	}
